@@ -64,8 +64,10 @@ def normalize(con):
                        ("conditions", "START"), ("conditions", "STOP"),
                        ("medications", "START"), ("medications", "STOP"),
                        ("observations", "DATE")]:
-        con.execute(f"ALTER TABLE {table} ALTER {col} TYPE DATE "
-                    f"USING left({col}, 10)::DATE")
+        # Rebuild instead of ALTER TYPE: ALTER also tries to cast rows that
+        # were already rejected and deleted, and crashes on an impossible date.
+        con.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * REPLACE "
+                    f"(left({col}, 10)::DATE AS {col}) FROM {table}")
 
     # 3. Generic drug names. The original description is kept.
     con.execute("ALTER TABLE medications ADD COLUMN generic_name VARCHAR")

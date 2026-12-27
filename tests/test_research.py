@@ -38,3 +38,20 @@ def test_generic_names():
     assert generic_name("Yaz 28 Day Pack") == "drospirenone / ethinyl estradiol"
     liquid = "1 ML Epinephrine 1 MG/ML Injection"
     assert generic_name(liquid) == "epinephrine"
+
+
+def test_impossible_date_does_not_crash_the_pipeline(tmp_path):
+    files = {
+        "patients": "Id,BIRTHDATE,DEATHDATE\np1,1980-01-01,\n",
+        "conditions": "START,STOP,PATIENT,CODE\n2020-02-30,,p1,x\n2020-01-01,,p1,x\n",
+        "medications": "START,STOP,PATIENT,DESCRIPTION\n2020-01-01,,p1,Metformin\n",
+        "observations": "DATE,PATIENT,CODE,VALUE,UNITS,TYPE\n"
+        "2020-01-02,p1,4548-4,6,%,numeric\n",
+    }
+    for name, text in files.items():
+        (tmp_path / f"{name}.csv").write_text(text)
+
+    con = load(tmp_path)
+    normalize(con)
+
+    assert con.execute("SELECT count(*) FROM conditions").fetchone()[0] == 1
