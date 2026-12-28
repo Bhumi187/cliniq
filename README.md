@@ -1,5 +1,8 @@
 # ClinIQ: mini clinical data platform
 
+**Live demo:** https://cliniq-rdkw.onrender.com/ (made-up patients only; the challenge dataset is not uploaded).
+The demo shares one query history, so earlier queries can cause later ones to be refused until it restarts.
+
 Turns four raw CSV files into one private dataset that can be queried only as counts.
 
 ## Setup (Python 3.10+)

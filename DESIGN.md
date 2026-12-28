@@ -6,7 +6,7 @@
 - Exact duplicate rows are removed (1,249 observations). Rows that merely share patient, time and code are kept.
 - Missing or impossible required dates, unknown patients and future or pre-birth events are removed.
 - A STOP before START is blanked, not the row (70), so no start date is lost.
-- Blank STOP means ongoing. Blank units are normal for text answers.
+- Blank STOP is kept and means ongoing (conditions 22,007; medications 11,819). Blank units (51,831 observations) are all text answers and are kept.
 - Dates are the calendar day as written; no timezone conversion.
 - `[iU]/L` becomes `U/L`. Globulin labelled g/L has g/dL-sized values, so only the label changes (12,773).
 - Unindexed eGFR (mL/min) is kept as a separate test (14,640).
@@ -37,4 +37,4 @@ AI assistants were used for planning (ChatGPT, Claude) and Claude wrote the code
 | A second export crashed on a temp table | Test | `CREATE OR REPLACE` |
 | Impossible date crashed the pipeline even after rejection | Bad-input demo | Table rebuilt instead of `ALTER TYPE`; test added |
 
-**My part:** _write in your own words what you ran, checked, decided or changed._
+**My part:** I chose the problem, ran the pipeline and tests on my machine, checked the differencing attack in the live API, pushed the code and deployed the demo.
