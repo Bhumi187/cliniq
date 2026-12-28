@@ -1,5 +1,8 @@
 """Start with:  uvicorn api:app    then open http://127.0.0.1:8000/docs"""
+import os
+
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.query import QueryService
@@ -22,7 +25,13 @@ class CountQuery(BaseModel):
 
 
 app = FastAPI(title="ClinIQ aggregate query API")
-service = QueryService("output/clean.duckdb", "output/query_history.json")
+OUT = os.environ.get("CLINIQ_OUT", "output")
+service = QueryService(f"{OUT}/clean.duckdb", f"{OUT}/query_history.json")
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/docs")
 
 
 @app.post("/count")
